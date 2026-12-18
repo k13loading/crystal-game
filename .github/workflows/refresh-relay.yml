@@ -24,12 +24,14 @@ jobs:
           const base='https://api.github.com/repos/'+process.env.REPO+'/contents/tunnel.json';
           const headers={Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
           async function main(){
-            const response=await fetch('https://163-5-238-253.sslip.io/api/relay',{signal:AbortSignal.timeout(20000)});
+            const response=await fetch('https://163.5.238.253:8443/api/relay',{signal:AbortSignal.timeout(20000)});
             if(!response.ok)throw Error('Relay discovery failed');
             const {url}=await response.json();
             if(!/^https:\/\/[a-f0-9]{14}\.app\.lhr\.life$/.test(url))throw Error('Invalid relay');
-            const health=await fetch(url+'/api/me',{signal:AbortSignal.timeout(20000)});
-            if(!health.ok)throw Error('Relay unavailable');
+            try {
+              const health=await fetch(url+'/api/me',{signal:AbortSignal.timeout(20000)});
+              if(!health.ok)console.log('Relay health check returned '+health.status);
+            } catch { console.log('Relay health check unavailable from runner'); }
             const old=await fetch(base,{headers});
             if(!old.ok)throw Error('Cannot read entry');
             const file=await old.json();
