@@ -1,164 +1,18 @@
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Кристаллы — Три в ряд</title>
-<style>
-*{box-sizing:border-box} :root{color-scheme:dark;--ink:#f2ecff;--muted:#a9a0c6;--accent:#be9aff;--panel:#211b38;--line:#42365f}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 18% 0%,#362253 0,transparent 42%),radial-gradient(ellipse at 90% 85%,#122c47,transparent 45%),#100e20;color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(#d5b9ff 1px,transparent 1px),radial-gradient(#8dbbe7 1px,transparent 1px);background-size:79px 83px,131px 117px;background-position:12px 23px,61px 42px}
-main{position:relative;max-width:1070px;margin:auto;padding:30px 24px 40px}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;gap:12px}
-.brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border:1px solid #695391;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#49346d,#221b3b);box-shadow:0 0 25px #9f71ff30}.logo svg{width:34px;height:34px}
-.brand small,.eyebrow{display:block;color:#bba5eb;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.brand strong{font-size:21px;letter-spacing:.3px}
-button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#29213f;border-radius:12px;padding:10px 15px;transition:background .15s,transform .15s,border-color .15s}
-button:hover{background:#382b54;border-color:#8868bc}button:active{transform:scale(.97)}button:focus-visible{outline:2px solid #f1ceff;outline-offset:3px}
-header button{font-size:14px}.layout{display:grid;grid-template-columns:minmax(0,660px) minmax(230px,1fr);gap:22px;align-items:start}
-.boardpanel,.panel{border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#28203eec,#19182eed);box-shadow:0 18px 55px #0004}
-.boardpanel{padding:18px}.boardtop{display:flex;justify-content:space-between;align-items:center;padding:0 3px 14px;gap:8px}.boardtop strong{font-size:17px}.badge{background:#392951;border:1px solid #594274;color:#d9c0ff;border-radius:20px;padding:4px 11px;font-size:12px;font-weight:700}
-.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:8px;border-radius:17px;background:#110e23;border:1px solid #473764;box-shadow:inset 0 3px 15px #0008;touch-action:none;user-select:none;aspect-ratio:1}
-.cell{padding:0;min-width:0;min-height:0;border:1px solid #352b4c;border-radius:11px;background:linear-gradient(145deg,#29213f,#1c1932);display:grid;place-items:center;position:relative;overflow:hidden;touch-action:none}
-.cell:nth-child(16n+1),.cell:nth-child(16n+3),.cell:nth-child(16n+5),.cell:nth-child(16n+7),.cell:nth-child(16n+10),.cell:nth-child(16n+12),.cell:nth-child(16n+14),.cell:nth-child(16n+16){background:linear-gradient(145deg,#302546,#211b37)}
-.cell:hover{border-color:#8063a8}.cell svg{width:91%;height:91%;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 3px #0007)}
-.cell.selected,.cell.hint{border-color:#edc8ff;box-shadow:inset 0 0 0 2px #c491ff,0 0 14px #b57aff80;z-index:1}
-.cell.hint svg{animation:pulse .8s infinite alternate}.cell.match svg{animation:pop .25s ease-in forwards}.cell.fall svg{animation:fall .22s ease-out}
-@keyframes pop{to{transform:scale(.1) rotate(25deg);opacity:0}}@keyframes fall{from{transform:translateY(-13px);opacity:.4}to{transform:translateY(0);opacity:1}}@keyframes pulse{to{transform:scale(1.09)}}
-.status{min-height:32px;margin:12px 3px 0;color:var(--muted);font-size:13px;display:flex;align-items:center;gap:8px}.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#c59cff;box-shadow:0 0 9px #bd8cff}
-.side{display:grid;gap:16px}.panel{padding:22px}.panel h1{font-size:clamp(28px,4vw,39px);line-height:1.08;letter-spacing:-1.6px;margin:9px 0 12px}.panel p{color:var(--muted);font-size:14px;margin:0}
-.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:17px 0}
-.metric{padding:11px 12px;border:1px solid var(--line);background:#18142b;border-radius:14px}.metric span{display:block;font-size:12px;color:var(--muted)}.metric b{font-size:26px;line-height:1.3;font-variant-numeric:tabular-nums}
-.progresslabel{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:5px 0 8px}.track{height:9px;background:#120f25;border-radius:12px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#9a6aff,#e5a5ff,#7dc8ff);border-radius:12px;transition:width .25s}
-.actions{display:grid;gap:8px;margin-top:18px}.primary{background:linear-gradient(110deg,#8c5ce8,#b476e9);border-color:#bd95ff;color:white;font-weight:750}.primary:hover{background:linear-gradient(110deg,#a16ff9,#c289f7)}
-h2{font-size:17px;margin:0 0 10px}.rules{padding-left:19px;margin:0;color:var(--muted);font-size:14px}.rules li+li{margin-top:7px}
-dialog{background:#261d3c;color:var(--ink);border:1px solid #765699;border-radius:22px;padding:28px;max-width:calc(100% - 32px);width:360px;box-shadow:0 20px 70px #0009}dialog::backdrop{background:#0b081bbb}dialog h2{font-size:25px}dialog p{color:var(--muted)}dialog button{width:100%;margin-top:8px}
-.defs{position:absolute;width:0;height:0;overflow:hidden}
-@media(max-width:760px){main{padding:16px 12px 28px}.layout{grid-template-columns:1fr;gap:13px}.boardpanel{padding:10px;border-radius:19px}.board{gap:3px;padding:5px}.cell{border-radius:8px}.side{grid-template-columns:1fr}.panel{padding:16px}.intro{display:none}header{margin-bottom:13px}.metrics{margin:10px 0}.actions{grid-template-columns:1fr 1fr}.rulespanel{display:none}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style>
-</head>
-<body>
-<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<defs>
-<linearGradient id="ruby" x2=".8" y2="1"><stop stop-color="#ffabbc"/><stop offset=".45" stop-color="#f74778"/><stop offset="1" stop-color="#8f1455"/></linearGradient>
-<linearGradient id="aqua" x2=".8" y2="1"><stop stop-color="#b2ffff"/><stop offset=".45" stop-color="#31d4e5"/><stop offset="1" stop-color="#1264a7"/></linearGradient>
-<linearGradient id="sun" x2=".8" y2="1"><stop stop-color="#fff5a9"/><stop offset=".45" stop-color="#ffbb39"/><stop offset="1" stop-color="#db6823"/></linearGradient>
-<linearGradient id="mint" x2=".8" y2="1"><stop stop-color="#b7ffba"/><stop offset=".45" stop-color="#39d99e"/><stop offset="1" stop-color="#087e75"/></linearGradient>
-<linearGradient id="violet" x2=".8" y2="1"><stop stop-color="#f2bcff"/><stop offset=".45" stop-color="#ac68f5"/><stop offset="1" stop-color="#5932b1"/></linearGradient>
-<linearGradient id="ice" x2=".8" y2="1"><stop stop-color="#c1d9ff"/><stop offset=".45" stop-color="#639cff"/><stop offset="1" stop-color="#3449be"/></linearGradient>
-<symbol id="g0" viewBox="0 0 64 64"><path d="M32 3 56 19 52 43 32 61 12 43 8 19Z" fill="url(#ruby)" stroke="#ff9bb5" stroke-width="1.5"/><path d="m32 3-9 19 9 39 10-39Z" fill="#ffb5ce" opacity=".55"/><path d="M8 19 23 22 32 3M56 19 42 22 52 43M12 43 23 22 32 61" fill="none" stroke="#fff" opacity=".38"/><path d="m16 18 10-9-5 12Z" fill="white" opacity=".75"/></symbol>
-<symbol id="g1" viewBox="0 0 64 64"><path d="M18 5H46L60 23 48 53 32 61 15 53 4 23Z" fill="url(#aqua)" stroke="#8efaff" stroke-width="1.5"/><path d="M18 5 23 23 32 61 43 23 46 5M4 23h56M15 53l8-30M48 53l-5-30" fill="none" stroke="#d4ffff" opacity=".65"/><path d="M18 5 23 23H43L46 5Z" fill="#b9ffff" opacity=".45"/></symbol>
-<symbol id="g2" viewBox="0 0 64 64"><path d="M32 3 60 32 32 61 4 32Z" fill="url(#sun)" stroke="#ffe59a" stroke-width="1.5"/><path d="m32 3-12 29 12 29 12-29Z" fill="#fff0a0" opacity=".55"/><path d="M4 32h56M20 32 32 3 44 32 32 61Z" fill="none" stroke="#fff4bd" opacity=".7"/></symbol>
-<symbol id="g3" viewBox="0 0 64 64"><path d="m32 3 24 14 5 25-29 19L3 42 8 17Z" fill="url(#mint)" stroke="#9dffcf" stroke-width="1.5"/><path d="m32 3-13 22 13 36 13-36ZM8 17l11 8 26 0 11-8M3 42l16-17M61 42 45 25" fill="none" stroke="#c2ffe2" opacity=".65"/><path d="m12 18 15-10-9 15Z" fill="#fff" opacity=".55"/></symbol>
-<symbol id="g4" viewBox="0 0 64 64"><path d="m32 2 9 16 17 2-7 16 5 17-24 8-24-8 5-17-7-16 17-2Z" fill="url(#violet)" stroke="#e0b0ff" stroke-width="1.5"/><path d="m32 2-8 24 8 35 9-35ZM6 20l18 6 17 0 17-6M8 53l16-27M56 53 41 26" fill="none" stroke="#f3d9ff" opacity=".6"/></symbol>
-<symbol id="g5" viewBox="0 0 64 64"><path d="M16 5h32l13 27-13 27H16L3 32Z" fill="url(#ice)" stroke="#a9c5ff" stroke-width="1.5"/><path d="m16 5 8 27-8 27M48 5l-8 27 8 27M3 32h58M16 5l16 12L48 5M16 59l16-13 16 13" fill="none" stroke="#d8e6ff" opacity=".65"/><path d="M24 32 32 17 40 32 32 46Z" fill="#bfd5ff" opacity=".55"/></symbol>
-</defs></svg>
-<main>
-<header><div class="brand"><div class="logo"><svg viewBox="0 0 64 64"><use href="#g4"/></svg></div><div><small>Crystal arcade</small><strong>Кристаллы</strong></div></div><button id="restart">↻ Новая игра</button></header>
-<div class="layout">
-<section class="boardpanel" aria-label="Игровое поле"><div class="boardtop"><strong>Игровое поле</strong><span class="badge" id="combo">Три в ряд</span></div><div class="board" id="board" role="grid" aria-label="Поле 8 на 8"></div><div class="status" id="status" aria-live="polite">Выбери соседние кристаллы, чтобы поменять их местами.</div></section>
-<aside class="side">
-<section class="panel"><div class="intro"><span class="eyebrow">Аркадный режим</span><h1>Три в ряд</h1><p>Собирай кристаллы одного цвета и запускай цепные реакции.</p></div>
-<div class="metrics"><div class="metric"><span>Очки</span><b id="score">0</b></div><div class="metric"><span>Ходы</span><b id="moves">30</b></div></div>
-<div class="progresslabel"><span>Цель</span><span id="goal">0 / 1500</span></div><div class="track"><div class="bar" id="bar"></div></div>
-<div class="actions"><button class="primary" id="hint">✦ Подсказка</button><button id="shuffle">⤨ Перемешать</button></div></section>
-<section class="panel rulespanel"><h2>Как играть</h2><ol class="rules"><li>Нажми на кристалл и соседний с ним или проведи пальцем.</li><li>Собери 3 и более одинаковых кристалла по горизонтали или вертикали.</li><li>Набери 1500 очков за 30 ходов. Цепочки дают бонус.</li></ol></section>
-</aside></div>
-</main>
-<dialog id="result"><h2 id="resultTitle"></h2><p id="resultText"></p><button class="primary" id="again">Играть снова</button><button id="closeResult">Закрыть</button></dialog>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Кристаллы — вход в игру</title>
+<style>body{background:#17122a;color:#f1e7ff;font:18px system-ui;display:grid;place-items:center;min-height:90vh}main{max-width:28em;padding:24px}a{color:#bd9cff}</style></head>
+<body><main><h1>Кристаллы</h1><p id="status">Подключаем игру…</p><p><a id="open" hidden>Открыть игру</a></p><button id="retry" hidden onclick="launch()">Повторить</button></main>
 <script>
-const N=8,K=6,TARGET=1500,MAX=30;
-const el=id=>document.getElementById(id),grid=el('board');
-let board=[],score=0,moves=MAX,selected=-1,busy=false,ended=false,hints=[],pointer=null,suppress=false;
-const names=['рубин','аквамарин','янтарь','изумруд','аметист','сапфир'];
-const rand=()=>Math.floor(Math.random()*K);
-const delay=ms=>new Promise(r=>setTimeout(r,ms));
-function adjacent(a,b){return a>=0&&b>=0&&a<64&&b<64&&Math.abs(Math.floor(a/N)-Math.floor(b/N))+Math.abs(a%N-b%N)===1}
-function swap(a,b){[board[a],board[b]]=[board[b],board[a]]}
-function matches(){
- const m=new Set();
- for(let r=0;r<N;r++)for(let c=0;c<N;c++){
-  const i=r*N+c,v=board[i];if(v<0)continue;
-  if(c<=N-3&&board[i+1]===v&&board[i+2]===v){let j=c;while(j<N&&board[r*N+j]===v)m.add(r*N+j++);}
-  if(r<=N-3&&board[i+N]===v&&board[i+2*N]===v){let j=r;while(j<N&&board[j*N+c]===v)m.add(j++*N+c);}
- }
- return [...m];
+async function launch(){
+ const status=document.getElementById('status'),retry=document.getElementById('retry');
+ retry.hidden=true;status.textContent='Подключаем игру…';
+ try{
+  const r=await fetch('https://raw.githubusercontent.com/k13loading/crystal-game/main/tunnel.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error();
+  const {url}=await r.json();
+  if(!/^https:\/\/[a-f0-9]{14}\.app\.lhr\.life$/.test(url))throw Error();
+  const a=document.getElementById('open');a.href=url+'/';a.hidden=false;
+  location.replace(url+'/');
+ }catch{status.textContent='Не удалось получить адрес игры. Попробуй ещё раз.';retry.hidden=false}
 }
-function possible(){
- for(let i=0;i<64;i++)for(const j of [i%N<N-1?i+1:-1,i+N<64?i+N:-1]){
-  if(j<0||board[i]===board[j])continue;
-  swap(i,j);const ok=matches().length>0;swap(i,j);if(ok)return [i,j];
- }
- return null;
-}
-function generate(){
- do{
-  board=[];
-  for(let i=0;i<64;i++){let v;do{v=rand()}while(i%N>=2&&board[i-1]===v&&board[i-2]===v||i>=2*N&&board[i-N]===v&&board[i-2*N]===v);board.push(v);}
- }while(!possible());
-}
-function draw(mode='',marked=[]){
- const set=new Set(marked);
- grid.innerHTML=board.map((v,i)=>'<button role="gridcell" class="cell '+(selected===i?'selected ':'')+(hints.includes(i)?'hint ':'')+(set.has(i)?mode:'')+'" data-i="'+i+'" aria-label="Строка '+(Math.floor(i/N)+1)+', столбец '+(i%N+1)+', '+names[v]+'"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#g'+v+'"/></svg></button>').join('');
-}
-function update(){
- el('score').textContent=score.toLocaleString('ru-RU');el('moves').textContent=moves;
- el('goal').textContent=Math.min(score,TARGET).toLocaleString('ru-RU')+' / '+TARGET;
- el('bar').style.width=Math.min(100,score/TARGET*100)+'%';
-}
-function message(s){el('status').textContent=s}
-function drop(){
- for(let c=0;c<N;c++){
-  let vals=[];for(let r=N-1;r>=0;r--)if(board[r*N+c]>=0)vals.push(board[r*N+c]);
-  for(let r=N-1;r>=0;r--)board[r*N+c]=vals[N-1-r]??rand();
- }
-}
-function finish(){
- if(score>=TARGET||moves<=0){
-  ended=true;el('resultTitle').textContent=score>=TARGET?'Цель достигнута!':'Ходы закончились';
-  el('resultText').textContent='Твой результат — '+score.toLocaleString('ru-RU')+' очков.';el('result').showModal();return true;
- }return false;
-}
-async function attempt(a,b){
- if(busy||ended||!adjacent(a,b))return;
- busy=true;selected=-1;hints=[];swap(a,b);draw('fall',[a,b]);await delay(170);
- let hit=matches();
- if(!hit.length){swap(a,b);draw('fall',[a,b]);message('Нет совпадения. Попробуй другую пару.');busy=false;return;}
- moves--;let chain=0;
- while(hit.length){
-  chain++;const points=hit.length*10*chain;score+=points;
-  el('combo').textContent=chain>1?'Комбо ×'+chain:'+'+points+' очков';
-  message(chain>1?'Цепная реакция! +'+points+' очков':'Совпадение! +'+points+' очков');
-  update();draw('match',hit);await delay(260);hit.forEach(i=>board[i]=-1);drop();draw('fall',Array.from({length:64},(_,i)=>i));await delay(240);hit=matches();
- }
- if(!possible()){generate();draw();message('Нет доступных ходов. Поле автоматически перемешано.');}
- busy=false;finish();
-}
-function choose(i){
- if(busy||ended||i<0)return;
- hints=[];
- if(selected===i){selected=-1;draw();return;}
- if(selected>=0&&adjacent(selected,i)){attempt(selected,i);return;}
- selected=i;draw();grid.querySelector('[data-i="'+i+'"]')?.focus({preventScroll:true});
-}
-grid.addEventListener('click',e=>{if(suppress){suppress=false;return}const b=e.target.closest('[data-i]');if(b)choose(+b.dataset.i)});
-grid.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');if(b)pointer={id:e.pointerId,i:+b.dataset.i,x:e.clientX,y:e.clientY}});
-window.addEventListener('pointerup',e=>{
- if(!pointer||pointer.id!==e.pointerId)return;const p=pointer;pointer=null;
- const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
- suppress=true;setTimeout(()=>suppress=false,250);
- let j=Math.abs(dx)>Math.abs(dy)?p.i+Math.sign(dx):p.i+N*Math.sign(dy);
- if(adjacent(p.i,j))attempt(p.i,j);
-});
-window.addEventListener('pointercancel',()=>pointer=null);
-grid.addEventListener('keydown',e=>{
- const i=+e.target.dataset.i;if(!Number.isInteger(i))return;
- const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-N,ArrowDown:N}[e.key];
- if(delta!==undefined){e.preventDefault();const j=i+delta;if(adjacent(i,j))grid.querySelector('[data-i="'+j+'"]')?.focus();}
-});
-el('hint').onclick=()=>{if(busy||ended)return;selected=-1;hints=possible()||[];draw();message('Подсвечена пара для доступного хода.');};
-el('shuffle').onclick=()=>{if(busy||ended)return;generate();selected=-1;hints=[];draw();message('Поле перемешано. Ходы сохранены.');};
-function reset(){if(busy)return;score=0;moves=MAX;selected=-1;hints=[];ended=false;generate();draw();update();el('combo').textContent='Три в ряд';message('Выбери соседние кристаллы.');if(el('result').open)el('result').close();}
-el('restart').onclick=reset;el('again').onclick=reset;el('closeResult').onclick=()=>el('result').close();
-reset();
-</script>
-</body></html>
+launch();
+</script></body></html>
