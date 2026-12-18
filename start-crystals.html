@@ -1,0 +1,19 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Кристаллы — вход в игру</title>
+<style>body{background:#17122a;color:#f1e7ff;font:18px system-ui;display:grid;place-items:center;min-height:90vh}main{max-width:28em;padding:24px}a{color:#bd9cff}</style></head>
+<body><main><h1>Кристаллы</h1><p id="status">Подключаем игру…</p><p><a id="open" hidden>Открыть игру</a></p><button id="retry" hidden onclick="launch()">Повторить</button></main>
+<script>
+async function launch(){
+ const status=document.getElementById('status'),retry=document.getElementById('retry');
+ retry.hidden=true;status.textContent='Подключаем игру…';
+ try{
+  const r=await fetch('https://api.github.com/repos/k13loading/crystal-game/contents/tunnel.json?ts='+Date.now(),{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
+  if(!r.ok)throw Error();
+  const file=await r.json();
+  const {url}=JSON.parse(atob(file.content.replace(/\s/g,'')));
+  if(!/^https:\/\/[a-f0-9]{14}\.app\.lhr\.life$/.test(url))throw Error();
+  const a=document.getElementById('open');a.href=url+'/';a.hidden=false;
+  location.replace(url+'/');
+ }catch{status.textContent='Не удалось получить адрес игры. Попробуй ещё раз.';retry.hidden=false}
+}
+launch();
+</script></body></html>
