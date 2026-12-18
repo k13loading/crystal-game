@@ -7,8 +7,19 @@ const output=new URLSearchParams();
 for(const key of ['code','state','device_id','error','error_description']) {
   if(input.has(key)) output.set(key,input.get(key));
 }
-const target=(input.get('state')||'').startsWith('n_')?'https://163-5-238-253.sslip.io':'https://04f7686a493d52.app.lhr.life';
-location.replace(target+'/auth/callback'+(output.size?'?'+output:''));
+async function finish(){
+ let target='https://163-5-238-253.sslip.io';
+ if(!(input.get('state')||'').startsWith('n_')){
+  target='https://04f7686a493d52.app.lhr.life';
+  try{
+   const r=await fetch('https://raw.githubusercontent.com/k13loading/crystal-game/main/tunnel.json?t='+Date.now(),{cache:'no-store'});
+   const j=await r.json();
+   if(/^https:\/\/[a-f0-9]{14}\.app\.lhr\.life$/.test(j.url))target=j.url;
+  }catch{}
+ }
+ location.replace(target+'/auth/callback'+(output.size?'?'+output:''));
+}
+finish();
 </script>
 <noscript>Для возврата в игру включите JavaScript.</noscript>
 </body></html>
