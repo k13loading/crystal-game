@@ -34,6 +34,14 @@ dialog{background:#261d3c;color:var(--ink);border:1px solid #765699;border-radiu
 .defs{position:absolute;width:0;height:0;overflow:hidden}
 @media(max-width:760px){main{padding:16px 12px 28px}.layout{grid-template-columns:1fr;gap:13px}.boardpanel{padding:10px;border-radius:19px}.board{gap:3px;padding:5px}.cell{border-radius:8px}.side{grid-template-columns:1fr}.panel{padding:16px}.intro{display:none}header{margin-bottom:13px}.metrics{margin:10px 0}.actions{grid-template-columns:1fr 1fr}.rulespanel{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+[hidden]{display:none!important}.account{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.account .badge{font-size:14px}.accountHint{color:var(--muted);font-size:13px}
+.idolGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:12px}
+.idolCard{border:1px solid #7955a2;border-radius:14px;background:#1a142e;padding:7px;display:grid;gap:4px;text-align:center;overflow:hidden}
+.idolCard img{width:100%;aspect-ratio:24/31;object-fit:cover;border-radius:9px}
+.idolCard small{font-size:10px;color:#c2a8ed}.idolCard.locked img{filter:grayscale(1) brightness(.45)}
+#collectionDialog{width:740px}#collectionDialog button{width:auto}#collectionDialog p{margin:8px 0 16px}
 </style>
 </head>
 <body>
@@ -54,6 +62,7 @@ dialog{background:#261d3c;color:var(--ink);border:1px solid #765699;border-radiu
 </defs></svg>
 <main>
 <header><div class="brand"><div class="logo"><svg viewBox="0 0 64 64"><use href="#g4"/></svg></div><div><small>Crystal arcade</small><strong>Кристаллы</strong></div></div><button id="restart">↻ Новая игра</button></header>
+<section class="panel account"><span class="badge" id="accountName">Гость</span><button class="primary" id="login">Войти через ВК</button><button id="logout" hidden>Выйти</button><button id="collection">Коллекция · <span id="cardCount">0</span></button><span class="accountHint" id="accountHint">Карточки за победы сохраняются в аккаунте.</span></section>
 <div class="layout">
 <section class="boardpanel" aria-label="Игровое поле"><div class="boardtop"><strong>Игровое поле</strong><span class="badge" id="combo">Три в ряд</span></div><div class="board" id="board" role="grid" aria-label="Поле 8 на 8"></div><div class="status" id="status" aria-live="polite">Выбери соседние кристаллы, чтобы поменять их местами.</div></section>
 <aside class="side">
@@ -64,101 +73,6 @@ dialog{background:#261d3c;color:var(--ink);border:1px solid #765699;border-radiu
 <section class="panel rulespanel"><h2>Как играть</h2><ol class="rules"><li>Нажми на кристалл и соседний с ним или проведи пальцем.</li><li>Собери 3 и более одинаковых кристалла по горизонтали или вертикали.</li><li>Набери 1500 очков за 30 ходов. Цепочки дают бонус.</li></ol></section>
 </aside></div>
 </main>
-<dialog id="result"><h2 id="resultTitle"></h2><p id="resultText"></p><button class="primary" id="again">Играть снова</button><button id="closeResult">Закрыть</button></dialog>
-<script>
-const N=8,K=6,TARGET=1500,MAX=30;
-const el=id=>document.getElementById(id),grid=el('board');
-let board=[],score=0,moves=MAX,selected=-1,busy=false,ended=false,hints=[],pointer=null,suppress=false;
-const names=['рубин','аквамарин','янтарь','изумруд','аметист','сапфир'];
-const rand=()=>Math.floor(Math.random()*K);
-const delay=ms=>new Promise(r=>setTimeout(r,ms));
-function adjacent(a,b){return a>=0&&b>=0&&a<64&&b<64&&Math.abs(Math.floor(a/N)-Math.floor(b/N))+Math.abs(a%N-b%N)===1}
-function swap(a,b){[board[a],board[b]]=[board[b],board[a]]}
-function matches(){
- const m=new Set();
- for(let r=0;r<N;r++)for(let c=0;c<N;c++){
-  const i=r*N+c,v=board[i];if(v<0)continue;
-  if(c<=N-3&&board[i+1]===v&&board[i+2]===v){let j=c;while(j<N&&board[r*N+j]===v)m.add(r*N+j++);}
-  if(r<=N-3&&board[i+N]===v&&board[i+2*N]===v){let j=r;while(j<N&&board[j*N+c]===v)m.add(j++*N+c);}
- }
- return [...m];
-}
-function possible(){
- for(let i=0;i<64;i++)for(const j of [i%N<N-1?i+1:-1,i+N<64?i+N:-1]){
-  if(j<0||board[i]===board[j])continue;
-  swap(i,j);const ok=matches().length>0;swap(i,j);if(ok)return [i,j];
- }
- return null;
-}
-function generate(){
- do{
-  board=[];
-  for(let i=0;i<64;i++){let v;do{v=rand()}while(i%N>=2&&board[i-1]===v&&board[i-2]===v||i>=2*N&&board[i-N]===v&&board[i-2*N]===v);board.push(v);}
- }while(!possible());
-}
-function draw(mode='',marked=[]){
- const set=new Set(marked);
- grid.innerHTML=board.map((v,i)=>'<button role="gridcell" class="cell '+(selected===i?'selected ':'')+(hints.includes(i)?'hint ':'')+(set.has(i)?mode:'')+'" data-i="'+i+'" aria-label="Строка '+(Math.floor(i/N)+1)+', столбец '+(i%N+1)+', '+names[v]+'"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#g'+v+'"/></svg></button>').join('');
-}
-function update(){
- el('score').textContent=score.toLocaleString('ru-RU');el('moves').textContent=moves;
- el('goal').textContent=Math.min(score,TARGET).toLocaleString('ru-RU')+' / '+TARGET;
- el('bar').style.width=Math.min(100,score/TARGET*100)+'%';
-}
-function message(s){el('status').textContent=s}
-function drop(){
- for(let c=0;c<N;c++){
-  let vals=[];for(let r=N-1;r>=0;r--)if(board[r*N+c]>=0)vals.push(board[r*N+c]);
-  for(let r=N-1;r>=0;r--)board[r*N+c]=vals[N-1-r]??rand();
- }
-}
-function finish(){
- if(score>=TARGET||moves<=0){
-  ended=true;el('resultTitle').textContent=score>=TARGET?'Цель достигнута!':'Ходы закончились';
-  el('resultText').textContent='Твой результат — '+score.toLocaleString('ru-RU')+' очков.';el('result').showModal();return true;
- }return false;
-}
-async function attempt(a,b){
- if(busy||ended||!adjacent(a,b))return;
- busy=true;selected=-1;hints=[];swap(a,b);draw('fall',[a,b]);await delay(170);
- let hit=matches();
- if(!hit.length){swap(a,b);draw('fall',[a,b]);message('Нет совпадения. Попробуй другую пару.');busy=false;return;}
- moves--;let chain=0;
- while(hit.length){
-  chain++;const points=hit.length*10*chain;score+=points;
-  el('combo').textContent=chain>1?'Комбо ×'+chain:'+'+points+' очков';
-  message(chain>1?'Цепная реакция! +'+points+' очков':'Совпадение! +'+points+' очков');
-  update();draw('match',hit);await delay(260);hit.forEach(i=>board[i]=-1);drop();draw('fall',Array.from({length:64},(_,i)=>i));await delay(240);hit=matches();
- }
- if(!possible()){generate();draw();message('Нет доступных ходов. Поле автоматически перемешано.');}
- busy=false;finish();
-}
-function choose(i){
- if(busy||ended||i<0)return;
- hints=[];
- if(selected===i){selected=-1;draw();return;}
- if(selected>=0&&adjacent(selected,i)){attempt(selected,i);return;}
- selected=i;draw();grid.querySelector('[data-i="'+i+'"]')?.focus({preventScroll:true});
-}
-grid.addEventListener('click',e=>{if(suppress){suppress=false;return}const b=e.target.closest('[data-i]');if(b)choose(+b.dataset.i)});
-grid.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');if(b)pointer={id:e.pointerId,i:+b.dataset.i,x:e.clientX,y:e.clientY}});
-window.addEventListener('pointerup',e=>{
- if(!pointer||pointer.id!==e.pointerId)return;const p=pointer;pointer=null;
- const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
- suppress=true;setTimeout(()=>suppress=false,250);
- let j=Math.abs(dx)>Math.abs(dy)?p.i+Math.sign(dx):p.i+N*Math.sign(dy);
- if(adjacent(p.i,j))attempt(p.i,j);
-});
-window.addEventListener('pointercancel',()=>pointer=null);
-grid.addEventListener('keydown',e=>{
- const i=+e.target.dataset.i;if(!Number.isInteger(i))return;
- const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-N,ArrowDown:N}[e.key];
- if(delta!==undefined){e.preventDefault();const j=i+delta;if(adjacent(i,j))grid.querySelector('[data-i="'+j+'"]')?.focus();}
-});
-el('hint').onclick=()=>{if(busy||ended)return;selected=-1;hints=possible()||[];draw();message('Подсвечена пара для доступного хода.');};
-el('shuffle').onclick=()=>{if(busy||ended)return;generate();selected=-1;hints=[];draw();message('Поле перемешано. Ходы сохранены.');};
-function reset(){if(busy)return;score=0;moves=MAX;selected=-1;hints=[];ended=false;generate();draw();update();el('combo').textContent='Три в ряд';message('Выбери соседние кристаллы.');if(el('result').open)el('result').close();}
-el('restart').onclick=reset;el('again').onclick=reset;el('closeResult').onclick=()=>el('result').close();
-reset();
-</script>
-</body></html>
+<dialog id="result"><h2 id="resultTitle"></h2><p id="resultText"></p><button class="primary" id="again">Играть снова</button><button id="retryReward" hidden>Повторить сохранение</button><button id="closeResult">Закрыть</button></dialog>
+<dialog id="collectionDialog"><h2>Коллекция LALAPALUZA</h2><p id="collectionNote"></p><div id="collectionGrid" class="idolGrid"></div><button id="closeCollection">Закрыть</button></dialog>
+<script src="/engine.js"></script><script src="/app.js"></script></body></html>
