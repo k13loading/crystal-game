@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Возврат в игру</title></head>
+<body><p>Возвращаемся в игру…</p>
+<script>
+const input=new URLSearchParams(location.search);
+const output=new URLSearchParams();
+for(const key of ['code','state','device_id','error','error_description']) {
+  if(input.has(key)) output.set(key,input.get(key));
+}
+location.replace('https://163-5-238-253.sslip.io:8443/auth/callback'+(output.size?'?'+output:''));
+</script>
+<noscript>Для возврата в игру включите JavaScript.</noscript>
+</body></html>
