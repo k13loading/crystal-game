@@ -28,7 +28,7 @@ function redirect(res,url,values=[]){res.writeHead(303,{'Location':url,'Set-Cook
 function read(req){return new Promise((resolve,reject)=>{let s='';req.on('data',b=>{s+=b;if(s.length>50000){reject(Error('body too large'));req.destroy()}});req.on('end',()=>{try{resolve(JSON.parse(s||'{}'))}catch{reject(Error('bad json'))}});req.on('error',reject)})}
 function collection(uid){return db.prepare('SELECT card,count FROM cards WHERE uid=?').all(uid)}
 const limits=new Map();
-function limited(req){const ip=req.socket.remoteAddress, t=now();let x=limits.get(ip);if(!x||x.until<t){x={n:0,until:t+60000};limits.set(ip,x)}return ++x.n>120}
+function limited(req){const remote=req.socket.remoteAddress,ip=remote==='127.0.0.1'?(req.headers['x-real-ip']||remote):remote,t=now();let x=limits.get(ip);if(!x||x.until<t){x={n:0,until:t+60000};limits.set(ip,x)}return ++x.n>240}
 async function vkCall(route,params,body){
  const u=new URL('https://id.vk.ru/oauth2/'+route);u.search=new URLSearchParams(params);
  const r=await fetch(u,{method:'POST',body:new URLSearchParams(body),signal:AbortSignal.timeout(12000)});
@@ -109,5 +109,5 @@ async function handler(req,res){
  }
  return json(res,404,{error:'Не найдено'});
 }
-if(require.main===module)http.createServer((req,res)=>handler(req,res).catch(()=>{if(!res.headersSent)json(res,500,{error:'Ошибка сервера'});else res.end()})).listen(port,()=>console.log('Listening on '+port));
+if(require.main===module)http.createServer((req,res)=>handler(req,res).catch(()=>{if(!res.headersSent)json(res,500,{error:'Ошибка сервера'});else res.end()})).listen(port,'127.0.0.1',()=>console.log('Listening on '+port));
 module.exports={handler,db};
