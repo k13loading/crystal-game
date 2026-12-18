@@ -1,5 +1,8 @@
 name: Refresh game entry
 on:
+  push:
+    paths:
+      - '.github/workflows/refresh-relay.yml'
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
