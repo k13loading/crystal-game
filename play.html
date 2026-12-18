@@ -6,9 +6,10 @@ async function launch(){
  const status=document.getElementById('status'),retry=document.getElementById('retry');
  retry.hidden=true;status.textContent='Подключаем игру…';
  try{
-  const r=await fetch('https://raw.githubusercontent.com/k13loading/crystal-game/main/tunnel.json?t='+Date.now(),{cache:'no-store'});
+  const r=await fetch('https://api.github.com/repos/k13loading/crystal-game/contents/tunnel.json?ts='+Date.now(),{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
   if(!r.ok)throw Error();
-  const {url}=await r.json();
+  const file=await r.json();
+  const {url}=JSON.parse(atob(file.content.replace(/\s/g,'')));
   if(!/^https:\/\/[a-f0-9]{14}\.app\.lhr\.life$/.test(url))throw Error();
   const a=document.getElementById('open');a.href=url+'/';a.hidden=false;
   location.replace(url+'/');
